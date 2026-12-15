@@ -1,4 +1,5 @@
 """PDF du devis Malewa (3 pages A4), généré avec ReportLab : Python pur, léger, sans navigateur ni programme système."""  # description du fichier
+import re  # nettoyage du nom des lignes
 import io  # fichier en mémoire (le PDF n'est jamais écrit sur le disque du serveur)
 import os  # chemins des polices et du logo
 from decimal import Decimal, ROUND_HALF_UP  # montants exacts et arrondi au centime
@@ -82,8 +83,10 @@ def bloc_infos(d):  # objet, date, lieu à gauche ; adresse du client à droite
 def page_1(d):  # lettre d'introduction
     contenu = [en_tete_page_1(d), Spacer(1, 7 * mm), HRFlowable(width=30 * mm, thickness=3.4, color=OR, hAlign="LEFT", spaceAfter=0), Spacer(1, 6 * mm), bloc_infos(d), Spacer(1, 8 * mm)]  # haut de page
     contenu.append(Paragraph(t(d["salutation"]), NORMAL))  # formule d'appel
+    for bloc in [b.strip() for b in (d.get("paragraphe") or "").split("\n\n") if b.strip()]:  # paragraphe d'introduction libre (un bloc par ligne vide)
+        contenu.append(Paragraph(t(bloc).replace("\n", "<br/>"), NORMAL))  # texte tel que saisi
     if d["phrases"]:  # liste des informations à rappeler
-        contenu.append(Paragraph("Suite à nos échanges, voici une première proposition qui tient compte des informations suivantes :", NORMAL))  # phrase d'accroche
+        contenu.append(Paragraph("Points à retenir :" if d.get("paragraphe") else "Suite à nos échanges, voici une première proposition qui tient compte des informations suivantes :", NORMAL))  # phrase d'accroche (courte si un paragraphe précède)
         puces = [Paragraph(t(phrase), style("p", spaceAfter=1.2 * mm)) for phrase in d["phrases"]]  # une puce par phrase
         contenu.append(ListFlowable(puces, bulletType="bullet", start="•", leftIndent=5 * mm, bulletFontSize=10, bulletColor=INDIGO))  # liste à puces
         contenu.append(Spacer(1, 3 * mm))  # espace
@@ -130,8 +133,22 @@ def quantite_texte(ligne, d):  # texte de la colonne « Qté »
 
 def details_cellule(ligne, d, premiere_nourriture):  # contenu de la colonne « Détails »
     elements = []  # paragraphes de la cellule
-    if premiere_nourriture and d["menu_lignes"]:  # menu proposé, une puce par ligne
-        elements.append(ListFlowable([Paragraph(t(m), style("mn", fontSize=8.6, leading=11.5, spaceAfter=0.6 * mm)) for m in d["menu_lignes"]], bulletType="bullet", start="•", leftIndent=4 * mm, bulletFontSize=9, bulletColor=INDIGO))  # menu
+    if premiere_nourriture and d["menu_lignes"]:  # menu proposé : titres en gras, plats avec une puce, lignes vides = espace
+        titre_menu = style("mt1", fontName="FigtreeGras", fontSize=8.8, leading=11.5, textColor=INDIGO, spaceBefore=1.2 * mm, spaceAfter=0.6 * mm)  # titre de section (ex. Entrée)
+        plat_menu = style("mt2", fontSize=8.6, leading=11.5, spaceAfter=0.6 * mm, leftIndent=3.6 * mm, bulletIndent=0, bulletFontSize=9, bulletColor=INDIGO)  # plat avec puce
+        precedent_vide = True  # évite un espace en tête et les espaces doubles
+        for brut in d["menu_lignes"]:  # chaque ligne saisie
+            ligne_menu = brut.strip()  # sans espaces autour
+            if not ligne_menu:  # ligne vide : petit espace entre deux blocs
+                if not precedent_vide:
+                    elements.append(Spacer(1, 1.6 * mm))
+                precedent_vide = True
+            elif ligne_menu[0] in "•-–—*·":  # commence par une puce : c'est un plat (la puce saisie est retirée pour ne pas doubler)
+                elements.append(Paragraph(t(ligne_menu.lstrip("•-–—*· ").strip()), plat_menu, bulletText="•"))  # plat
+                precedent_vide = False
+            else:  # sans puce : c'est un titre (Entrée, Buffet, Dessert...)
+                elements.append(Paragraph(t(ligne_menu), titre_menu))  # titre
+                precedent_vide = False
     texte = t(ligne["details"])  # détail calculé (ex. 5 pers. x 5 h)
     if ligne["categorie"] == "horaire":  # services : rappel du tarif
         texte = texte + (". " if texte else "") + "En principe au tarif horaire de CHF " + t(d["tarif_h"]) + ".- (CHF " + t(d["tarif_hn"]) + ".- dès 22 h)" + (", proposé à un prix forfaitaire." if ligne["forfait_propose"] else ".")  # phrase de tarif
@@ -152,7 +169,7 @@ def page_2(d):  # détail des lignes
         nourriture = (not deja_menu) and ligne["categorie"] == "forfait" and not ligne["libelle"].lower().startswith("débarras")  # ligne du forfait nourriture
         if nourriture:  # une seule fois
             deja_menu = True  # mémorise
-        rangees.append([Paragraph(f"{numero}) " + t(ligne["libelle"]), CELLULE_GRAS), Paragraph(quantite_texte(ligne, d), CELLULE), details_cellule(ligne, d, nourriture), Paragraph(tarif_texte(ligne, d), prix_style), Paragraph("CHF " + chf(ligne["montant"]), montant_style)])  # rangée
+        rangees.append([Paragraph(f"{numero}) " + t(re.sub(r"^\s*\d+\s*[.)]\s*", "", ligne["libelle"])), CELLULE_GRAS), Paragraph(quantite_texte(ligne, d), CELLULE), details_cellule(ligne, d, nourriture), Paragraph(tarif_texte(ligne, d), prix_style), Paragraph("CHF " + chf(ligne["montant"]), montant_style)])  # rangée
     tableau = Table(rangees, colWidths=[35 * mm, 18 * mm, 66 * mm, 24 * mm, 31 * mm], repeatRows=1)  # l'en-tête se répète sur chaque page
     tableau.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), INDIGO), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 1), (-1, -1), 0.8, TRAIT), ("TOPPADDING", (0, 0), (-1, -1), 2.4 * mm), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.4 * mm), ("LEFTPADDING", (0, 0), (-1, -1), 2.6 * mm), ("RIGHTPADDING", (0, 0), (-1, -1), 2.6 * mm)]))  # mise en forme
     contenu.append(tableau)  # ajoute le tableau
