@@ -49,7 +49,8 @@
         </label>
       </div>
       <p></p>
-      <label>Menu proposé (texte affiché sur le devis, facultatif)<textarea name="menu_texte" rows="4">{{ valeurs.get('menu_texte', '') }}</textarea></label>
+      <label>Menu proposé (facultatif)<textarea name="menu_texte" rows="12" placeholder="Entrée&#10;• Accras igname-morue&#10;• Samoussas de légumes&#10;&#10;Buffet&#10;• Pilons de poulet, sauce arachides&#10;• Riz parfumé&#10;&#10;Dessert&#10;• Beignets sucrés">{{ valeurs.get('menu_texte', '') }}</textarea></label>
+      <p class="libelle">Une ligne sans puce devient un titre en gras (Entrée, Buffet, Dessert). Commence un plat par • ou - : la puce est mise en forme automatiquement. Une ligne vide ajoute un espace.</p>
     </section>
 
     <section class="carte">
@@ -105,6 +106,8 @@
 
     <section class="carte">
       <h2>7. Texte d'introduction</h2>
+      <label>Paragraphe d'introduction (facultatif)<textarea name="paragraphe_intro" rows="4" placeholder="Pour faire suite à nos échanges, merci de trouver ci-après une proposition pour...">{{ valeurs.get('paragraphe_intro', '') }}</textarea></label>
+      <p class="libelle">Ce texte s'affiche en paragraphe juste après « Madame, Monsieur, ». Une ligne vide sépare deux paragraphes. S'il est rempli, la liste à puces ci-dessous est introduite par « Points à retenir ».</p>
       <p class="libelle">Coche les phrases à garder. Glisse la poignée ⠿ (ou utilise les flèches) pour choisir l'ordre dans la lettre. Les phrases marquées « à valider » sont des propositions de rédaction.</p>
       <input type="hidden" name="ordre_phrases" id="ordre-phrases" value="{{ valeurs.get('ordre_phrases', '') }}">
       <ul class="triable" id="liste-phrases">

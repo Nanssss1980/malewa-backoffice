@@ -29,6 +29,7 @@
     <section class="carte">
       <h2>{{ devis.titre }}</h2>
       {% if devis.formule_appel %}<p>{{ devis.formule_appel }}</p>{% endif %}
+      {% if (devis.saisie or {}).get('paragraphe_intro') %}<p class="menu">{{ devis.saisie.paragraphe_intro }}</p>{% endif %}
       {% for ligne in (devis.introduction_texte or '').split('\n') if ligne %}<p>{{ ligne }}</p>{% endfor %}
       {% if devis.menu_texte %}<p class="libelle">Menu proposé</p><p class="menu">{{ devis.menu_texte }}</p>{% endif %}
     </section>
