@@ -56,3 +56,58 @@
   formulaire.addEventListener('change', recalculer); // à chaque case cochée
   recalculer(); // premier affichage
 })();
+
+// Texte d'introduction : ordre des phrases (glisser-déposer et flèches), mémorisé dans un champ caché
+(function () {
+  var liste = document.getElementById('liste-phrases'); // liste des éléments
+  var champ = document.getElementById('ordre-phrases'); // champ caché envoyé au serveur
+  if (!liste || !champ) { return; } // autre page : rien à faire
+  var glisse = null; // élément en cours de déplacement
+
+  function memoriser() { // écrit l'ordre actuel dans le champ caché
+    var ids = []; // identifiants dans l'ordre affiché
+    liste.querySelectorAll('.element').forEach(function (li) { ids.push(li.getAttribute('data-id')); }); // lit chaque élément
+    champ.value = ids.join(','); // ex. a,c,b,libre,cgv
+  }
+  function nettoyer() { liste.querySelectorAll('.depot').forEach(function (li) { li.classList.remove('depot'); }); } // retire le repère de dépôt
+
+  liste.addEventListener('mousedown', function (e) { // la poignée seule rend l'élément déplaçable (le texte reste sélectionnable)
+    var li = e.target.closest('.element'); // élément touché
+    if (li) { li.draggable = !!e.target.closest('.poignee'); } // glisser uniquement depuis la poignée
+  });
+  liste.addEventListener('dragstart', function (e) { // début du déplacement
+    glisse = e.target.closest('.element'); // élément saisi
+    if (!glisse) { return; } // rien à déplacer
+    glisse.classList.add('glisse'); // l'estompe
+    e.dataTransfer.effectAllowed = 'move'; // déplacement
+    e.dataTransfer.setData('text/plain', glisse.getAttribute('data-id')); // requis par Firefox
+  });
+  liste.addEventListener('dragover', function (e) { // survol : repère l'endroit de dépôt
+    if (!glisse) { return; } // pas un de nos éléments
+    e.preventDefault(); // autorise le dépôt
+    var cible = e.target.closest('.element'); // élément survolé
+    nettoyer(); // un seul repère à la fois
+    if (cible && cible !== glisse) { cible.classList.add('depot'); } // repère
+  });
+  liste.addEventListener('drop', function (e) { // dépôt : place l'élément avant la cible
+    if (!glisse) { return; } // rien à faire
+    e.preventDefault(); // pas de navigation
+    var cible = e.target.closest('.element'); // élément visé
+    if (cible && cible !== glisse) { liste.insertBefore(glisse, cible); } // insère avant
+    else if (!cible) { liste.appendChild(glisse); } // dépôt sous la liste : en dernier
+    nettoyer(); memoriser(); // met à jour l'ordre
+  });
+  liste.addEventListener('dragend', function () { // fin du déplacement
+    if (glisse) { glisse.classList.remove('glisse'); glisse.draggable = false; } // état normal
+    glisse = null; nettoyer(); // remet à zéro
+  });
+  liste.addEventListener('click', function (e) { // flèches haut et bas (aussi pour le téléphone)
+    var bouton = e.target.closest('button[data-sens]'); // bouton cliqué
+    if (!bouton) { return; } // autre clic
+    var li = bouton.closest('.element'); // élément concerné
+    if (bouton.getAttribute('data-sens') === '-1' && li.previousElementSibling) { liste.insertBefore(li, li.previousElementSibling); } // monte
+    if (bouton.getAttribute('data-sens') === '1' && li.nextElementSibling) { liste.insertBefore(li.nextElementSibling, li); } // descend
+    memoriser(); // met à jour l'ordre
+  });
+  memoriser(); // ordre de départ
+})();
