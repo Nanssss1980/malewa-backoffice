@@ -19,3 +19,20 @@ def liste(demande, adultes, enfants, personnes):  # renvoie les phrases : (ident
 
 
 PHRASE_CGV = "Nos conditions générales sont jointes à ce devis."  # ajoutée si les CGV sont jointes
+
+
+LIBRES = ("libre", "libre2")  # identifiants des deux lignes libres (facultatives)
+
+
+def ordre_complet(ordre_saisi, identifiants_phrases):  # ordre final des éléments : l'ordre choisi d'abord, puis les éléments absents dans l'ordre par défaut
+    par_defaut = list(identifiants_phrases) + ["cgv"] + list(LIBRES)  # ordre d'origine : phrases, conditions générales, lignes libres
+    choisi = []  # ordre retenu
+    for identifiant in (ordre_saisi or "").split(","):  # ordre envoyé par le formulaire (glisser-déposer)
+        identifiant = identifiant.strip()  # nettoie
+        if identifiant in par_defaut and identifiant not in choisi:  # identifiant connu, pas de doublon
+            choisi.append(identifiant)  # on le garde
+    return choisi + [i for i in par_defaut if i not in choisi]  # complète avec ceux qui manquent
+
+
+def assembler(ordre_saisi, textes_actifs, identifiants_phrases):  # textes de la lettre dans l'ordre voulu
+    return [textes_actifs[i] for i in ordre_complet(ordre_saisi, identifiants_phrases) if textes_actifs.get(i)]  # seuls les éléments cochés ou remplis

@@ -17,7 +17,8 @@ def clauses(d):  # liste des clauses : (titre, [paragraphes]) ; "- " au début =
     return [
         ("Prix", [
             "Nos prix sont communiqués sur demande et sont fonction du nombre de personnes mais également du marché car nous nous efforçons de travailler avec des produits frais et de saison et garantissons que tout est fait maison.",
-            "Lorsque le prix est proposé par personne, un tarif de 50% dudit prix est pratiqué pour les enfants jusqu’à 12 ans et la quantité ainsi adaptée afin d’éviter le gaspillage alimentaire. Il convient dès lors au client de nous indiquer le nombre d’enfants concernés.",
+            "Lorsque le prix est proposé par personne, un tarif correspondant à 50% du prix indiqué est appliqué aux enfants jusqu’à 10 ans. Les quantités sont adaptées en conséquence afin d’éviter le gaspillage alimentaire.",
+            "Le client est tenu de communiquer à Malewa Sàrl le nombre d’enfants concernés.",
             "Tous nos prix s’entendent en franc suisse (CHF), hors TVA. Conformément à la loi et si nécessaire, les taux de TVA en vigueur sont appliqués : <b>8,1%</b> aux prestations avec personnel de service, <b>2,6%</b> aux prestations sans personnel de service."]),
         ("Offre / devis", [
             "À la demande du client, un devis est établi conformément à ses souhaits. Sauf indication contraire, notre offre est valable pendant la durée indiquée sur le devis, à compter de sa date d’émission.",
@@ -25,7 +26,8 @@ def clauses(d):  # liste des clauses : (titre, [paragraphes]) ; "- " au début =
             "Chaque offre mise à jour annule la précédente, la date du document faisant foi.",
             "Un acompte de 10% de la valeur totale de la commande est demandé au client au moment de la confirmation afin de réserver la date."]),
         ("Dégustation", [
-            "Une dégustation est possible pour deux personnes. Elle est offerte par Malewa Sàrl."]),
+            "Une dégustation est possible pour deux personnes.",
+            "Elle est incluse dans la prestation lorsque le mandat est confié à Malewa Sàrl. Dans le cas contraire, elle est facturée au client au tarif fixé par la responsable de Malewa Sàrl."]),
         ("Facturation et délais de paiement", [
             "Le nombre de convives définitif doit nous parvenir au plus tard 15 jours avant la date de l’événement et servira de base à la facturation finale.",
             "Si ce nombre devait être dépassé lors de l’événement, Malewa Sàrl se réserve le droit de facturer ce dépassement au client à hauteur du prix moyen devisé par personne pour la prestation.",
@@ -52,7 +54,7 @@ def clauses(d):  # liste des clauses : (titre, [paragraphes]) ; "- " au début =
             "Tout retard imputable au client entraînant une prolongation de la présence du personnel, du service ou de la mise à disposition du matériel pourra faire l’objet d’une facturation complémentaire, calculée sur la base du tarif horaire en vigueur pour le personnel et les prestations concernées, toute heure entamée étant due.",
             "En cas de modification d’horaire supérieure à 30 minutes sans accord préalable écrit de Malewa Sàrl, cette dernière se réserve le droit de facturer au client les frais supplémentaires engendrés (heures supplémentaires du personnel, surcoûts logistiques, etc.)."]),
         ("Matériel", [
-            "Lorsque la prestation comprend le service, le matériel-buffet est inclus dans l’offre, notamment les plats réchauds, plateaux, chauffe-plats, supports à apéritifs, pinces à ciseaux et autres plats et couverts de service.",
+            "Lorsque la prestation comprend le service, le matériel nécessaire à la mise en place du buffet est inclus dans l’offre. Il comprend notamment les plats réchauds, les plateaux, les chauffe-plats, les supports à apéritifs ainsi que les plats et couverts de service.",
             "- Location",
             "Les assiettes, couverts et verres peuvent être loués à un prix (sur demande) fonction de la qualité et de la quantité souhaitée.",
             "Lorsque la prestation de Malewa Sàrl ne comprend pas le service, le matériel-buffet énuméré ci-dessus peut être loué à un prix (sur demande) fonction de la qualité et de la quantité souhaitée.",
@@ -64,12 +66,13 @@ def clauses(d):  # liste des clauses : (titre, [paragraphes]) ; "- " au début =
             "Lorsque les boissons sont fournies par le client, aucun droit de bouchon n’est demandé lorsque Malewa Sàrl ne s’occupe pas du service desdites boissons.",
             "Un droit de bouchon pourra être appliqué en fonction des prestations supplémentaires que requiert le service de boissons, notamment le transport, l’entreposage, la réfrigération et l’évacuation des déchets."]),
         ("Déplacement et transport", [
-            "Les frais de déplacement dépendent de la zone du lieu de l’événement. Ils couvrent la durée du trajet et l’essence, ainsi que le déplacement du personnel de service et du matériel.",
-            "* Lausanne et Pully : déplacement gratuit.",
+            "Les déplacements à Lausanne et dans les environs sont offerts.",
+            "Les forfaits de déplacement prévus pour les livraisons s’appliquent selon les zones définies par Malewa Sàrl :",
             "* Zone 1, jusqu’à 15 km autour de Lausanne : CHF 20.-.",
             "* Zone 2, de 15 à 20 km : CHF 30.-.",
             "* Zone 3, de 20 à 25 km : CHF 40.-.",
             "* Zone 4, au-delà de 25 km : sur devis.",
+            "Pour les événements, les frais de déplacement sont calculés sur la base de CHF 1.20 par kilomètre et par véhicule, trajet aller-retour compris. Lorsque plusieurs véhicules sont nécessaires, les frais sont calculés pour chacun d’entre eux.",
             "Le client devra prévoir une place de parc pour le(s) véhicule(s) de transport. Le cas échéant, les frais de parking seront facturés au client."]),
         ("Tri et élimination des déchets", [
             "Lorsque la préparation et/ou le service se font au lieu de l’événement, le client met à la disposition de Malewa Sàrl le matériel nécessaire au tri des déchets.",

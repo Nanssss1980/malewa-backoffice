@@ -425,11 +425,14 @@ def lire_devis(form, demande):  # transforme le formulaire en devis + lignes, av
     adultes = entier(form, "adultes", erreurs, "Adultes")  # adultes (entier)
     enfants = entier(form, "enfants", erreurs, "Enfants")  # enfants (entier)
     validite = entier(form, "validite", erreurs, "Validité")  # jours de validité
-    choisies = [t for identifiant, t, _ in phrases_du_devis(demande, form) if form.get("phrase_" + identifiant) == "on"]  # phrases cochées
+    liste_phrases = phrases_du_devis(demande, form)  # phrases proposées
+    actifs = {identifiant: t for identifiant, t, _ in liste_phrases if form.get("phrase_" + identifiant) == "on"}  # phrases cochées
     if form.get("cgv") == "on":  # CGV jointes
-        choisies.append(phrases.PHRASE_CGV)  # phrase automatique
-    if texte(form, "libre"):  # ligne libre
-        choisies.append(texte(form, "libre"))  # ajoutée à la fin
+        actifs["cgv"] = phrases.PHRASE_CGV  # phrase automatique
+    for libre in phrases.LIBRES:  # les deux lignes libres
+        if texte(form, libre):  # ligne remplie
+            actifs[libre] = texte(form, libre)  # ajoutée
+    choisies = phrases.assembler(form.get("ordre_phrases"), actifs, [i for i, _, _ in liste_phrases])  # dans l'ordre choisi par glisser-déposer
     devis = {
         "titre": titre or "", "formule_appel": texte(form, "formule_appel") or CIVILITES[civilite][0], "adultes": adultes, "enfants": enfants,
         "introduction_texte": "\n".join(choisies) or None, "menu_texte": texte(form, "menu_texte"),
@@ -442,7 +445,10 @@ def lire_devis(form, demande):  # transforme le formulaire en devis + lignes, av
 
 
 def rendre_devis_form(demande, valeurs, erreurs, edition, identifiant=None, code=200):  # affiche le formulaire de devis
-    return render_template("devis_form.html", demande=demande, valeurs=valeurs, erreurs=erreurs, phrases=phrases_du_devis(demande, valeurs), civilites=CIVILITES, civilite_choix=CIVILITE_CHOIX, edition=edition, identifiant=identifiant), code  # page
+    liste_phrases = phrases_du_devis(demande, valeurs)  # phrases proposées
+    textes = {i: (t, m) for i, t, m in liste_phrases}  # texte et marque de chaque phrase
+    elements = [{"id": i, "type": "libre" if i in phrases.LIBRES else "cgv" if i == "cgv" else "phrase", "texte": textes.get(i, ("", ""))[0], "marque": textes.get(i, ("", ""))[1]} for i in phrases.ordre_complet(valeurs.get("ordre_phrases"), [i for i, _, _ in liste_phrases])]  # tous les éléments, dans l'ordre enregistré
+    return render_template("devis_form.html", demande=demande, valeurs=valeurs, erreurs=erreurs, phrases=liste_phrases, elements=elements, civilites=CIVILITES, civilite_choix=CIVILITE_CHOIX, edition=edition, identifiant=identifiant), code  # page
 
 
 def demande_ou_404(identifiant):  # lit la demande ou affiche « introuvable »
