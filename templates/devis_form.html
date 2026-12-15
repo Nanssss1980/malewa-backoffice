@@ -105,13 +105,23 @@
 
     <section class="carte">
       <h2>7. Texte d'introduction</h2>
-      <p class="libelle">Chaque phrase cochée apparaît dans la lettre du devis. Les phrases marquées « à valider » sont des propositions de rédaction.</p>
-      {% for identifiant_phrase, phrase, marque in phrases %}
-      <label class="case phrase"><input type="checkbox" name="phrase_{{ identifiant_phrase }}" value="on" {{ 'checked' if valeurs.get('phrase_' ~ identifiant_phrase) == 'on' }}> <span>{{ phrase }}{% if marque %} <span class="pill devis_envoye">{{ marque }}</span>{% endif %}</span></label>
+      <p class="libelle">Coche les phrases à garder. Glisse la poignée ⠿ (ou utilise les flèches) pour choisir l'ordre dans la lettre. Les phrases marquées « à valider » sont des propositions de rédaction.</p>
+      <input type="hidden" name="ordre_phrases" id="ordre-phrases" value="{{ valeurs.get('ordre_phrases', '') }}">
+      <ul class="triable" id="liste-phrases">
+      {% for e in elements %}
+        <li class="element" data-id="{{ e.id }}">
+          <span class="poignee" title="Glisser pour déplacer">⠿</span>
+          {% if e.type == 'phrase' %}
+          <label class="case phrase"><input type="checkbox" name="phrase_{{ e.id }}" value="on" {{ 'checked' if valeurs.get('phrase_' ~ e.id) == 'on' }}> <span>{{ e.texte }}{% if e.marque %} <span class="pill devis_envoye">{{ e.marque }}</span>{% endif %}</span></label>
+          {% elif e.type == 'cgv' %}
+          <label class="case phrase"><input type="checkbox" name="cgv" value="on" {{ 'checked' if valeurs.get('cgv') == 'on' }}> <span>Joindre les conditions générales (ajoute la phrase « Nos conditions générales sont jointes à ce devis. »)</span></label>
+          {% else %}
+          <label class="libre">{{ 'Ligne libre 1' if e.id == 'libre' else 'Ligne libre 2' }} (facultative)<input name="{{ e.id }}" value="{{ valeurs.get(e.id, '') }}" placeholder="Une phrase propre à ce client"></label>
+          {% endif %}
+          <span class="fleches"><button type="button" class="btn secondaire mini" data-sens="-1" aria-label="Monter">↑</button><button type="button" class="btn secondaire mini" data-sens="1" aria-label="Descendre">↓</button></span>
+        </li>
       {% endfor %}
-      <label class="case phrase"><input type="checkbox" name="cgv" value="on" {{ 'checked' if valeurs.get('cgv') == 'on' }}> <span>Joindre les conditions générales (ajoute la phrase « Nos conditions générales sont jointes à ce courriel. »)</span></label>
-      <p></p>
-      <label>Ligne libre (facultative)<input name="libre" value="{{ valeurs.get('libre', '') }}" placeholder="Une phrase propre à ce client"></label>
+      </ul>
     </section>
 
     <div class="actions">
